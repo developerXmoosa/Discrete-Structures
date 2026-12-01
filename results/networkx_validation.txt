@@ -1,0 +1,32 @@
+
+Department A (dept 11):
+  class  1: ours=  125  nx(021D)=  125  OK
+  class  2: ours=   24  nx(021C)=   24  OK
+  class  3: ours=  403  nx(111U)=  403  OK
+  class  4: ours=   11  nx(021U)=   11  OK
+  class  5: ours=   29  nx(030T)=   29  OK
+  class  6: ours=   95  nx(120U)=   95  OK
+  class  7: ours=   54  nx(111D)=   54  OK
+  class  8: ours=  194  nx(201)=  194  OK
+  class  9: ours=    2  nx(030C)=    2  OK
+  class 10: ours=   28  nx(120C)=   28  OK
+  class 11: ours=   27  nx(120D)=   27  OK
+  class 12: ours=  339  nx(210)=  339  OK
+  class 13: ours=  387  nx(300)=  387  OK
+  ALL CLASSES MATCH: True
+
+Department B (dept 9):
+  class  1: ours=    7  nx(021D)=    7  OK
+  class  2: ours=   21  nx(021C)=   21  OK
+  class  3: ours=  102  nx(111U)=  102  OK
+  class  4: ours=    4  nx(021U)=    4  OK
+  class  5: ours=    1  nx(030T)=    1  OK
+  class  6: ours=   10  nx(120U)=   10  OK
+  class  7: ours=   56  nx(111D)=   56  OK
+  class  8: ours=  162  nx(201)=  162  OK
+  class  9: ours=    0  nx(030C)=    0  OK
+  class 10: ours=    3  nx(120C)=    3  OK
+  class 11: ours=    6  nx(120D)=    6  OK
+  class 12: ours=   42  nx(210)=   42  OK
+  class 13: ours=   49  nx(300)=   49  OK
+  ALL CLASSES MATCH: True
