@@ -16,7 +16,9 @@ From this:
 - Department B = top20[15] = department 9 (146 internal edges)
 - Number of random networks = 20 + (R mod 31) = 20 + 5 = 25
 - Swap attempts per random network = (5 + R mod 6) x number of edges = 9 x edges
-- Seed = R = 1090
+- Seed = R = 1090 (for each random network we use seed + r, r = 0..24; for
+  department B we start from seed + 1000 so the two departments do not share
+  the same random numbers)
 
 After cleaning the dataset (removing self loops and duplicate edges), the full
 graph has 24,929 edges instead of the original 25,571.
@@ -26,7 +28,13 @@ Department B (dept 9) subgraph: 32 nodes, 146 edges
 
 ## How to run the code
 
-Go into the src folder and run:
+You need Python 3 and matplotlib. networkx is only needed for the optional
+validation script.
+
+Put the two SNAP dataset files (email-Eu-core.txt.gz and
+email-Eu-core-department-labels.txt.gz, or the already extracted .txt files)
+in the src folder. Make sure the results folder exists next to src. Then go
+into the src folder and run:
 
 ```
 python3 params.py
@@ -36,69 +44,100 @@ python3 analysis.py <edges_file> <department_labels_file>
 python3 validate_with_networkx.py <edges_file> <department_labels_file>
 ```
 
-The edges file and department labels file are the two SNAP dataset files
-(email-Eu-core.txt.gz and email-Eu-core-department-labels.txt.gz).
-
 analysis.py does the main work: it computes our parameters, builds both
 department subgraphs, counts all 13 triad classes, generates 25 random graphs
 for each department, computes Z-scores and saves the chart.
 
 Results get saved in the results folder: results_table.csv (counts and
 Z-scores), motif_zscores.png (the chart), and parameters.txt.
+networkx_validation.txt is the output of the validation script.
 
-We also wrote validate_with_networkx.py which checks our triad counts against
-networkx's built in triadic_census function, just to confirm our counting
-code is correct. This is only used to check our answer, not to compute the
-actual results, which the rules allow.
+validate_with_networkx.py checks our triad counts against networkx's built in
+triadic_census function. We use it only to check our T4 counts, as the project
+rules allow. networkx orders the classes differently, so the script maps our
+13 classes to its labels. Our counts matched in all 26 cases (13 classes for
+each of the 2 departments). It is not used to compute any of the results.
 
 ## What's in each file
 
+- params.py: our R value and the numbers calculated from it.
 - triads.py: the triad_class function. For a triple of nodes it checks all 6
   orderings, builds a 6 bit number for each one based on which edges exist,
   and takes the minimum. That minimum number tells us which of the 13 classes
   the triad belongs to.
 - graph_utils.py: loads the edge list and department labels, removes self
-  loops and duplicate edges, builds the subgraph for a department, and counts
-  all triads by checking neighbours of each node instead of checking every
-  possible group of 3 nodes.
+  loops and duplicate edges, ranks the departments, builds the subgraph for a
+  department, and counts all triads by checking pairs of neighbours of each
+  node instead of checking every possible group of 3 nodes.
 - randomize.py: generates a random graph with the same in and out degree for
   every node, by repeatedly picking two edges and swapping their endpoints if
   it does not create a duplicate edge or a self loop.
-- analysis.py: runs everything together and produces the final numbers and
-  chart.
-- validate_with_networkx.py: extra check against networkx.
-- params.py: just has our R value and the numbers calculated from it.
+- analysis.py: runs everything together, computes the Z-scores and produces
+  the final numbers and chart.
+- validate_with_networkx.py: extra check against networkx (see above).
 
 ## Results
 
-Looking at the 13 triad classes, both departments show the same basic
-pattern: the classes that come out above the +2 line are class 8 (two
-reciprocal relationships sharing one person in the middle, but the other two
-people don't talk to each other) and class 13 (three people who all email
-each other back and forth). Everything else is at or below zero, and a lot of
-classes are below -2.
+Z-scores (real count compared with the 25 random graphs):
 
-This means people in these departments don't just email in one direction and
-move on. If two people email each other, they usually reply, and groups of 3
-people tend to form closed loops where everyone talks to everyone, rather
-than one-way chains where A emails B who emails C.
+```
+class   dept 11 (A)   dept 9 (B)
+  1        -1.74         -7.32
+  2        -3.29         -6.80
+  3         1.22         -2.83
+  4        -2.14         -6.73
+  5        -2.66         -3.52
+  6        -2.60         -3.17
+  7        -1.68         -4.94
+  8         2.48         10.74
+  9        -1.31         -3.96
+ 10        -4.00         -4.66
+ 11        -0.43         -2.62
+ 12        -3.74         -0.74
+ 13         6.17          8.75
+```
 
-Department 9 shows this much more strongly than department 11. Its Z-scores
-for the reciprocal classes are bigger (class 8 is 10.7 vs 2.5, class 13 is 8.8
-vs 6.2) and its Z-scores for the one-way classes are more negative (class 1 is
--7.3 vs -1.7, class 4 is -6.7 vs -2.1). So department 9's communication is
-almost entirely reciprocal pairs and small closed groups, while department 11
-still has a bit more one-way/hierarchical communication mixed in.
+Only two classes are above +2 in both departments: class 8 (two reciprocal
+pairs that share one person, while the other two people do not email each
+other) and class 13 (three people who all email each other both ways). These
+are the motifs. Class 3 in department 11 is slightly positive (1.22) but not
+significant.
+
+Most of the other classes are negative. In department 11 classes 2, 4, 5, 6,
+10 and 12 are below -2, and in department 9 ten classes are below -2 (all
+except 8, 12 and 13). These are anti-motifs. This includes the feed-forward
+loop (class 5), which is an anti-motif in both departments.
+
+How the departments communicate differently (T8): in both departments the
+emails are mostly reciprocal. Shapes built from mutual pairs (classes 8 and
+13) show up far more than in random graphs with the same degrees, and most
+shapes made of one-way emails (chains, stars and the feed-forward loop) show
+up less. Department 9 shows this much more strongly than department 11: its
+class 8 score is 10.7 compared to 2.5, and it has ten anti-motif classes
+compared to six. Department 11 is denser and has somewhat more one-way
+communication mixed in.
+
+## Limitations
+
+Department 11 is a dense graph, so most swap attempts are rejected (only
+98 of 3,051 were accepted in our run) and its random graphs stay fairly
+close to the original. We kept the parameters given in the project statement,
+but the Z-scores for department 11, especially class 8 (2.48), should be read
+with some caution. With only 25 random graphs the Z-scores are also not very
+precise.
 
 ## Contributions
 
-- Moosa Hussain: triad classification code, graph loading and census code
-- Abdul Rehman: randomization code, Z-score and chart code
+- Moosa Hussain: params.py, triads.py (triad classification), graph_utils.py
+  (loading, cleaning, department subgraphs, triad census),
+  validate_with_networkx.py
+- Abdul Rehman: randomize.py (degree preserving randomization), analysis.py
+  (Z-scores, chart and result files)
 
 ## Notes
 
 - Self loops and duplicate edges were removed before anything else, as the
   project statement says to do.
-- The actual classification, counting, randomization and Z-score logic is
-  all written from scratch, no networkx functions used for that. networkx is
-  only used in the separate validation script to double check our counts.
+- The classification, counting, randomization and Z-score logic is all
+  written by us. networkx is only used in the separate validation script to
+  double check our counts.
